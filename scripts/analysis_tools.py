@@ -11,6 +11,7 @@ Every loader returns a list of *runs*. A run is a plain dict:
     terms      {"Q_0": (n0, q), "Y_10": (n1, q), ...}   coarsest chain and the multilevel corrections,
                                                        burned in and aligned, time-ordered
     top        (nL, q)                                 the finest chain (the standard estimator)
+    chains     {k: (n_k, q)}                           every level's chain (vr / el_sweep runs only)
     reference  (q,) or None                            a known true value, where there is one
 
 so the same plotting functions work for all of them. Raw files stay reachable through load() and
@@ -119,7 +120,10 @@ def load_vr(directory=RESULTS, configs=None, source=None):
         d = load(path)
         meta = d["meta"]
         terms, top = _vr_layout(d, len(meta["levels"]))
-        runs.append(dict(source=source or "vr", config=config, rep=int(rep), path=path, meta=meta,
+        chains = {k: _as2d(d[f"qoi__chain_l{k}"]) for k in range(len(meta["levels"]))}
+        if "runtime_seconds" in d:                       # vr_run stores it next to meta, not inside
+            meta.setdefault("runtime_seconds", float(d["runtime_seconds"]))
+        runs.append(dict(source=source or "vr", config=config, rep=int(rep), path=path, meta=meta, chains=chains,
                          names=list(meta.get("qoi_names", [])), terms=terms, top=top, reference=None))
     return runs
 
@@ -427,5 +431,235 @@ def plot_el_vr(runs, qoi="compliance", promotion="rand", skip_suffixed=False, co
                     multilevel_style="-" if p["prom"] == "rand" else "-.",
                     standard_style="--" if p["prom"] == "rand" else ":", title=hier)
     fig.suptitle(f"{qoi}: standard error, solid multilevel, dashed standard (mean over repetitions)")
+    fig.tight_layout()
+    return fig
+
+
+HIERARCHY_TITLES = {"l02": "two-level: FEM 0 → 2", "l012": "three-level: FEM 0 → 1 → 2",
+                    "gp_l2": "GP of FEM 2 → FEM 2", "gp0_l2": "GP of FEM 0 → FEM 2"}
+
+
+def plot_variance(runs, qoi="tip_deflection", configs=r"_rand$", order=("l02", "l012", "gp0_l2", "gp_l2"), titles=None):
+    """Variance analysis per hierarchy (one column each), against the subchain length J:
+
+    top     Var of every term: Q_0 on the bottom level, the corrections Y_l, and the fine chain Q_L (black dashed)
+    bottom  Var/ESS of every term, which add up to the squared multilevel SE (black, solid), against the
+            squared SE of the fine chain alone (black, dashed); the label at each J is the ratio of the two,
+            i.e. the variance reduction per fine sample
+
+    Means over repetitions. Configs are grouped by el_parts(); a suffix such as _noaem gets its own column.
+    """
+    titles = {**HIERARCHY_TITLES, **(titles or {})}
+    stats = term_table(group(runs, configs), qoi, show=False)
+    cols = defaultdict(list)
+    for cfg, s in stats.items():
+        p = el_parts(cfg)
+        if p is not None:
+            cols[p["hier"] + p["suffix"]].append((p["J"], s))
+    if not cols:
+        raise ValueError("no configurations left to plot")
+    names = [h for h in order if h in cols] + sorted(h for h in cols if h not in order)
+    fig, axes = plt.subplots(2, len(names), figsize=(5.2 * len(names), 8), squeeze=False, sharex="col")
+    for c, hier in enumerate(names):
+        rows = sorted(cols[hier], key=lambda r: r[0])
+        Js = np.array([J for J, _ in rows])
+        terms = [t for t in rows[0][1]["terms"] if t != "Q_top"]
+        for i, t in enumerate(terms):
+            label = "$Q_0$" if t == "Q_0" else f"$Y_{t[2]}$"
+            colour = plt.get_cmap("tab10")(i)
+            axes[0, c].loglog(Js, [s["terms"][t][0] for _, s in rows], "o-", color=colour, label=label)
+            axes[1, c].loglog(Js, [s["terms"][t][2] for _, s in rows], "o-", color=colour, lw=1, alpha=0.8, label=label)
+        axes[0, c].loglog(Js, [s["terms"]["Q_top"][0] for _, s in rows], "s--", color="k", label="$Q_L$ (fine chain)")
+        ml = np.array([sum(s["terms"][t][2] for t in terms) for _, s in rows])
+        std = np.array([s["terms"]["Q_top"][2] for _, s in rows])
+        axes[1, c].loglog(Js, ml, "o-", color="k", lw=2, label="multilevel SE$^2$ (sum)")
+        axes[1, c].loglog(Js, std, "s--", color="k", label="fine-chain SE$^2$")
+        for J, a, b in zip(Js, ml, std):
+            axes[1, c].annotate(f"×{b / a:.1f}", (J, a), textcoords="offset points", xytext=(4, -12), fontsize=8)
+        reps = sorted({s["reps"] for _, s in rows})
+        axes[0, c].set_title(f"{titles.get(hier, hier)}  ({'/'.join(map(str, reps))} reps)", fontsize=10)
+        axes[1, c].set_xlabel("subchain length $J$")
+        axes[1, c].set_xticks(Js, [str(J) for J in Js])
+        axes[1, c].minorticks_off()
+        for ax in axes[:, c]:
+            ax.grid(True, which="both", alpha=0.25)
+            ax.legend(fontsize=7)
+    axes[0, 0].set_ylabel(f"variance of the term  ({qoi})")
+    axes[1, 0].set_ylabel("Var / ESS  (contribution to SE$^2$)")
+    fig.tight_layout()
+    return fig
+
+
+def plot_level_variance(runs, qoi="tip_deflection", configs=r"_rand$", J=None, bias_file=None, ax=None,
+                        order=("l02", "l012", "gp0_l2", "gp_l2"), titles=None):
+    """MLMC-style plot: level on the x-axis, Var(Q_l) (solid) and Var(Y_l) (dashed) on a log y-axis.
+
+    Every term sits at its FEM level: in levels 0,2 the correction Y is plotted at level 2 (a 0 -> 2
+    difference), and a GP bottom level is plotted at the left as "GP". One colour per hierarchy, at one
+    subchain length each: J = None takes the largest available per hierarchy, or pass e.g.
+    J={"l02": 20, "l012": 20, "gp_l2": 50}. Means over repetitions.
+
+    bias_file: a results/el_bias/bias_*.npz of el_bias_grid.py. Adds the exact values on levels 0..ref
+    by quadrature under the reference posterior: Var(Q_l) and the state-paired Var(Q_l - Q_{l-1}) at the
+    same theta (grey). That is what the decay rate is about; the sampled Y are proposal-paired.
+    """
+    titles = {**HIERARCHY_TITLES, **(titles or {})}
+    ax = ax or plt.subplots(figsize=(7, 5))[1]
+    hier_runs = defaultdict(lambda: defaultdict(list))
+    for cfg, rs in group(runs, configs).items():
+        p = el_parts(cfg)
+        if p is not None:
+            hier_runs[p["hier"] + p["suffix"]][p["J"]].extend(rs)
+    names = [h for h in order if h in hier_runs] + sorted(h for h in hier_runs if h not in order)
+    xpos = lambda lev: -1 if lev == "gp" else int(lev)  # noqa: E731
+    used_gp = False
+    for i, hier in enumerate(names):
+        Js = hier_runs[hier]
+        j = (J or {}).get(hier, max(Js)) if isinstance(J, dict) or J is None else J
+        if j not in Js:
+            print(f"{hier}: no runs with J = {j}, skipped")
+            continue
+        rs = Js[j]
+        k = _col(rs[0], qoi)
+        levels = rs[0]["meta"]["levels"]
+        used_gp |= levels[0] == "gp"
+        x = [xpos(l) for l in levels]
+        var_q = [np.mean([r["chains"][m][:, k].var() for r in rs]) for m in range(len(levels))]
+        terms = [t for t in rs[0]["terms"] if t != "Q_0"]
+        var_y = [np.mean([r["terms"][t][:, k].var() for r in rs]) for t in terms]
+        c = plt.get_cmap("tab10")(i)
+        lab = f"{titles.get(hier, hier)}, J = {j}"
+        ax.semilogy(x, var_q, "o-", color=c, label=f"Var($Q_\\ell$): {lab}")
+        ax.semilogy(x[1:], var_y, "s--", color=c, mfc="none", label=f"Var($Y_\\ell$): {lab}")
+    if bias_file:
+        d = np.load(bias_file)
+        ll, q, inside = d["loglike"], d["qoi"], d["inside"]
+        names_q = json.loads(str(d["meta"]))["qoi_names"]
+        k = names_q.index(qoi) if isinstance(qoi, str) else int(qoi)
+        w = np.exp(ll[inside, -1] - ll[inside, -1].max())
+        w /= w.sum()
+        Q = q[inside, :, k]
+        var = lambda v: float(np.sum(w * (v - np.sum(w * v)) ** 2))  # noqa: E731
+        lv = np.arange(Q.shape[1])
+        ax.semilogy(lv, [var(Q[:, l]) for l in lv], "-", color="0.45", lw=2.5, alpha=0.5,
+                    label="Var($Q_\\ell$), quadrature")
+        dv = [var(Q[:, l] - Q[:, l - 1]) for l in lv[1:]]
+        ax.semilogy(lv[1:], dv, "--", color="0.45", lw=2.5, alpha=0.5,
+                    label="Var($Q_\\ell - Q_{\\ell-1}$), same $\\theta$, quadrature")
+        if len(dv) >= 2:
+            rate = -np.polyfit(lv[1:], np.log2(dv), 1)[0]
+            ax.annotate(f"decay ~ $2^{{-{rate:.1f}\\ell}}$", (lv[-1], dv[-1]), textcoords="offset points",
+                        xytext=(-10, -14), fontsize=8, color="0.3", ha="right")
+    xt = ([-1] if used_gp else []) + list(range(0, int(ax.get_xlim()[1]) + 1))
+    ax.set_xticks(xt, ["GP" if t == -1 else str(t) for t in xt])
+    ax.set_xlabel("level $\\ell$ (FEM mesh $50\\cdot 2^\\ell \\times 10\\cdot 2^\\ell$)")
+    ax.set_ylabel(f"variance  ({qoi})")
+    ax.grid(True, which="both", alpha=0.25)
+    ax.legend(fontsize=7)
+    return ax
+
+
+SETUP_COLOURS = {"l02": "C0", "l012": "C3", "gp0_l2": "C1", "gp_l2": "C2"}
+SETUP_NAMES = {"l02": "two-level", "l012": "three-level", "gp0_l2": "GP of FEM 0", "gp_l2": "GP of FEM 2"}
+
+
+def poster_vr_figure(runs, qoi="tip_deflection", bias_file=None, points=15, nmin=200, figsize=(12, 9.5)):
+    """2 x 2 poster figure for the laminate runs (randomised subchain lengths, AEM on):
+
+    (a) variance of the estimator's terms against level, three-level runs: Var(Q_0) at level 0, Var(Y_l) at
+        l = 1, 2, one line per J; with bias_file also the exact same-theta Var(Q_l - Q_{l-1}) (grey)
+    (b) SE against fine samples, FEM hierarchies: three-level solid, two-level dash-dot, one colour per J;
+        dashed = the fine chain's SE (standard estimator) of the three-level runs
+    (c) the same for the GP hierarchies below FEM 2: GP of FEM 2 solid, GP of FEM 0 dash-dot;
+        dashed = standard estimator of the GP-of-FEM-2 runs
+    (d) RMSE over repetitions against the exact target E_2[Q_2] (markers) and SE (lines), largest J of each
+        hierarchy, one colour per hierarchy. Needs bias_file (el_bias_grid.py): the quadrature value of the
+        level-2 posterior mean, which every hierarchy here estimates. With few repetitions the RMSE is rough.
+
+    Colours by J are shared across (a)-(c); (b)-(d) share their y-axis.
+    """
+    fig, axes = plt.subplots(2, 2, figsize=figsize)
+    ax_a, ax_b, ax_c, ax_d = axes.ravel()
+    fem = r"^(l02|l012)_J\d+_rand$"
+    gp = r"^(gp_l2|gp0_l2)_J\d+_rand$"
+    Js = sorted({el_parts(c)["J"] for c in group(runs, fem + "|" + gp)})
+    cmap = plt.get_cmap("viridis")
+    jcol = {J: cmap(0.85 * i / max(1, len(Js) - 1)) for i, J in enumerate(Js)}
+
+    bias = None
+    if bias_file:
+        d = np.load(bias_file)
+        bias = dict(loglike=d["loglike"], qoi=d["qoi"], inside=d["inside"], own=d["fine__own"],
+                    names=json.loads(str(d["meta"]))["qoi_names"])
+
+    # (a) term variances of the three-level runs
+    for cfg, rs in sorted(group(runs, r"^l012_J\d+_rand$").items(), key=lambda kv: el_parts(kv[0])["J"]):
+        J = el_parts(cfg)["J"]
+        k = _col(rs[0], qoi)
+        v = [np.mean([r["terms"][t][:, k].var() for r in rs]) for t in rs[0]["terms"]]
+        ax_a.semilogy(range(len(v)), v, "o-", color=jcol[J], label=f"J = {J}")
+    if bias is not None:
+        kq = bias["names"].index(qoi) if isinstance(qoi, str) else int(qoi)
+        ins = bias["inside"]
+        w = np.exp(bias["loglike"][ins, -1] - bias["loglike"][ins, -1].max())
+        w /= w.sum()
+        Q = bias["qoi"][ins, :, kq]
+        dv = [np.sum(w * (dq - np.sum(w * dq)) ** 2) for dq in (Q[:, l] - Q[:, l - 1] for l in range(1, Q.shape[1]))]
+        lv = np.arange(1, Q.shape[1])
+        ax_a.semilogy(lv, dv, "--", color="0.45", lw=2, label="same $\\theta$: Var($Q_\\ell - Q_{\\ell-1}$), quadrature")
+        if len(dv) >= 2:
+            rate = -np.polyfit(lv, np.log2(dv), 1)[0]
+            ax_a.annotate(f"same-$\\theta$ decay ~ $2^{{-{rate:.1f}\\ell}}$", (lv[-1], dv[-1]), textcoords="offset points",
+                          xytext=(-6, 24), fontsize=8, color="0.3", ha="right")
+    xmax = int(round(ax_a.get_xlim()[1]))
+    ax_a.set_xticks(range(xmax + 1), [f"{l}" for l in range(xmax + 1)])
+    ax_a.set_xlabel("level $\\ell$ (FEM mesh $50\\cdot 2^\\ell \\times 10\\cdot 2^\\ell$)")
+    ax_a.set_ylabel("Var($Q_0$) at $\\ell = 0$,  Var($Y_\\ell$) at $\\ell \\geq 1$")
+    ax_a.set_title("(a) variance of the terms, three-level runs", loc="left", fontsize=11)
+    ax_a.grid(True, which="both", alpha=0.25)
+    ax_a.legend(fontsize=7)
+
+    def panel(ax, hier, ml_style="-", standard=True, tag=""):
+        for cfg, rs in sorted(group(runs, rf"^{hier}_J\d+_rand$").items(), key=lambda kv: el_parts(kv[0])["J"]):
+            J = el_parts(cfg)["J"]
+            plot_se({cfg: rs}, qoi, ax=ax, colors=[jcol[J]], standard=standard, multilevel_style=ml_style,
+                    label=lambda _, J=J: f"J = {J}{tag}", points=points, nmin=nmin, title="")
+
+    # (b) FEM hierarchies, (c) GP hierarchies
+    panel(ax_b, "l012", "-", True, ", three-level")
+    panel(ax_b, "l02", "-.", False, ", two-level")
+    ax_b.set_title("(b) FEM: 0 → 1 → 2 (solid), 0 → 2 (dash-dot)", loc="left", fontsize=11)
+    panel(ax_c, "gp_l2", "-", True, ", GP of FEM 2")
+    panel(ax_c, "gp0_l2", "-.", False, ", GP of FEM 0")
+    ax_c.set_title("(c) GP → FEM 2: GP of FEM 2 (solid), of FEM 0 (dash-dot)", loc="left", fontsize=11)
+
+    # (d) RMSE against the exact level-2 posterior mean
+    if bias is not None:
+        ref = bias["own"][2]                                   # E_2[Q_2] for every QoI, by quadrature
+        reps = set()
+        for hier in ("l02", "l012", "gp0_l2", "gp_l2"):
+            g = group(runs, rf"^{hier}_J\d+_rand$")
+            if not g:
+                continue
+            cfg = max(g, key=lambda c: el_parts(c)["J"])
+            rs = [dict(r, reference=ref) for r in g[cfg]]
+            reps.add(len(rs))
+            plot_se({cfg: rs}, qoi, ax=ax_d, colors=[SETUP_COLOURS[hier]], standard=False, rmse=True,
+                    label=lambda _, h=hier, J=el_parts(cfg)["J"]: f"{SETUP_NAMES[h]}, J = {J}",
+                    points=points, nmin=nmin, title="")
+        ax_d.set_title(f"(d) RMSE over {'/'.join(map(str, sorted(reps)))} reps vs exact $E_2[Q_2]$ (markers), SE (lines)",
+                       loc="left", fontsize=11)
+    else:
+        ax_d.text(0.5, 0.5, "RMSE needs bias_file\n(scripts/el_bias_grid.py)", ha="center", va="center",
+                  transform=ax_d.transAxes, color="0.4")
+        ax_d.set_title("(d) RMSE", loc="left", fontsize=11)
+
+    se_axes = [ax_b, ax_c] + ([ax_d] if bias is not None else [])
+    lo = min(a.get_ylim()[0] for a in se_axes)
+    hi = max(a.get_ylim()[1] for a in se_axes)
+    for a in se_axes:
+        a.set_ylim(lo, hi)
+        a.set_ylabel(f"standard error of E[{qoi}]" if a is not ax_d else f"error of E[{qoi}]")
+        a.legend(fontsize=7, ncol=2 if a is not ax_d else 1)
     fig.tight_layout()
     return fig

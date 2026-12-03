@@ -1,3 +1,6 @@
-gp_l2_J200_rand   gp,2   100   --no-aem --gp-file surrogate/gp_ll_l2_n200.pkl
-gp_l2_J50_rand    gp,2   50    --no-aem --gp-file surrogate/gp_ll_l2_n200.pkl
-gp_l2_J10_rand    gp,2   10    --no-aem --gp-file surrogate/gp_ll_l2_n200.pkl
+gp_l2_J200_rand    gp,2   200   --gp-file surrogate/gp_laminate_l2_n256.pkl
+gp0_l2_J200_rand   gp,2   200   --gp-file surrogate/gp_laminate_l0_n256.pkl
+gp_l2_J50_rand     gp,2   50    --gp-file surrogate/gp_laminate_l2_n256.pkl
+gp0_l2_J50_rand    gp,2   50    --gp-file surrogate/gp_laminate_l0_n256.pkl
+gp_l2_J10_rand     gp,2   10    --gp-file surrogate/gp_laminate_l2_n256.pkl
+gp0_l2_J10_rand    gp,2   10    --gp-file surrogate/gp_laminate_l0_n256.pkl

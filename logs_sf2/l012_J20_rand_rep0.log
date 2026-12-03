@@ -2,3 +2,125 @@ rep=0 levels=[0, 1, 2] J=20 iters=10000 burnin=2000
   Laplace C0: sd=[2.987 1.11 ] corr=-0.967
 Sampling chain 1/1
     1%  100/10000     8.0 min elapsed, ~ 790.9 left      0.2 it/s  level0=0.541  level1=0.904  level2=1.000
+    2%  200/10000    16.3 min elapsed, ~ 797.2 left      0.2 it/s  level0=0.542  level1=0.906  level2=1.000
+    3%  300/10000    24.6 min elapsed, ~ 796.9 left      0.2 it/s  level0=0.544  level1=0.902  level2=0.997
+    4%  400/10000    32.8 min elapsed, ~ 787.5 left      0.2 it/s  level0=0.544  level1=0.901  level2=0.993
+    5%  500/10000    41.0 min elapsed, ~ 778.7 left      0.2 it/s  level0=0.543  level1=0.902  level2=0.992
+    6%  600/10000    49.5 min elapsed, ~ 774.9 left      0.2 it/s  level0=0.544  level1=0.902  level2=0.983
+    7%  700/10000    58.1 min elapsed, ~ 771.5 left      0.2 it/s  level0=0.544  level1=0.901  level2=0.980
+    8%  800/10000    69.1 min elapsed, ~ 795.2 left      0.2 it/s  level0=0.545  level1=0.901  level2=0.981
+    9%  900/10000    80.6 min elapsed, ~ 815.1 left      0.1 it/s  level0=0.545  level1=0.900  level2=0.983
+   10%  1000/10000    91.4 min elapsed, ~ 822.3 left      0.2 it/s  level0=0.545  level1=0.901  level2=0.983
+   11%  1100/10000   102.4 min elapsed, ~ 828.6 left      0.2 it/s  level0=0.545  level1=0.901  level2=0.985
+   12%  1200/10000   113.4 min elapsed, ~ 831.4 left      0.2 it/s  level0=0.545  level1=0.900  level2=0.985
+   13%  1300/10000   124.3 min elapsed, ~ 832.0 left      0.2 it/s  level0=0.545  level1=0.901  level2=0.985
+   14%  1400/10000   135.3 min elapsed, ~ 830.9 left      0.2 it/s  level0=0.545  level1=0.901  level2=0.986
+   15%  1500/10000   146.2 min elapsed, ~ 828.4 left      0.2 it/s  level0=0.545  level1=0.901  level2=0.986
+   16%  1600/10000   157.1 min elapsed, ~ 824.8 left      0.2 it/s  level0=0.546  level1=0.900  level2=0.986
+   17%  1700/10000   167.7 min elapsed, ~ 818.9 left      0.2 it/s  level0=0.546  level1=0.900  level2=0.986
+   18%  1800/10000   178.7 min elapsed, ~ 814.3 left      0.2 it/s  level0=0.546  level1=0.900  level2=0.986
+   19%  1900/10000   189.3 min elapsed, ~ 806.9 left      0.2 it/s  level0=0.546  level1=0.901  level2=0.986
+   20%  2000/10000   199.7 min elapsed, ~ 798.7 left      0.2 it/s  level0=0.546  level1=0.901  level2=0.986
+   21%  2100/10000   208.2 min elapsed, ~ 783.4 left      0.2 it/s  level0=0.546  level1=0.900  level2=0.986
+   22%  2200/10000   216.9 min elapsed, ~ 768.9 left      0.2 it/s  level0=0.546  level1=0.900  level2=0.986
+   23%  2300/10000   225.7 min elapsed, ~ 755.4 left      0.2 it/s  level0=0.546  level1=0.900  level2=0.986
+   24%  2400/10000   234.3 min elapsed, ~ 742.1 left      0.2 it/s  level0=0.546  level1=0.900  level2=0.986
+   25%  2500/10000   243.1 min elapsed, ~ 729.2 left      0.2 it/s  level0=0.547  level1=0.900  level2=0.986
+   26%  2600/10000   251.0 min elapsed, ~ 714.3 left      0.2 it/s  level0=0.547  level1=0.900  level2=0.986
+   27%  2700/10000   257.4 min elapsed, ~ 696.0 left      0.3 it/s  level0=0.547  level1=0.900  level2=0.985
+   28%  2800/10000   265.8 min elapsed, ~ 683.5 left      0.2 it/s  level0=0.547  level1=0.900  level2=0.985
+   29%  2900/10000   274.2 min elapsed, ~ 671.4 left      0.2 it/s  level0=0.547  level1=0.900  level2=0.985
+   30%  3000/10000   282.1 min elapsed, ~ 658.3 left      0.2 it/s  level0=0.547  level1=0.900  level2=0.985
+   31%  3100/10000   290.3 min elapsed, ~ 646.1 left      0.2 it/s  level0=0.547  level1=0.899  level2=0.985
+   32%  3200/10000   297.9 min elapsed, ~ 633.1 left      0.2 it/s  level0=0.547  level1=0.899  level2=0.985
+   33%  3300/10000   305.6 min elapsed, ~ 620.4 left      0.2 it/s  level0=0.547  level1=0.899  level2=0.985
+   34%  3400/10000   312.1 min elapsed, ~ 605.9 left      0.3 it/s  level0=0.547  level1=0.899  level2=0.985
+   35%  3500/10000   316.1 min elapsed, ~ 587.1 left      0.4 it/s  level0=0.547  level1=0.899  level2=0.985
+   36%  3600/10000   319.7 min elapsed, ~ 568.3 left      0.5 it/s  level0=0.547  level1=0.900  level2=0.986
+   37%  3700/10000   323.1 min elapsed, ~ 550.2 left      0.5 it/s  level0=0.546  level1=0.900  level2=0.985
+   38%  3800/10000   326.4 min elapsed, ~ 532.5 left      0.5 it/s  level0=0.546  level1=0.900  level2=0.985
+   39%  3900/10000   329.4 min elapsed, ~ 515.2 left      0.6 it/s  level0=0.546  level1=0.900  level2=0.985
+   40%  4000/10000   333.3 min elapsed, ~ 500.0 left      0.4 it/s  level0=0.547  level1=0.900  level2=0.985
+   41%  4100/10000   337.5 min elapsed, ~ 485.6 left      0.4 it/s  level0=0.547  level1=0.900  level2=0.985
+   42%  4200/10000   342.3 min elapsed, ~ 472.7 left      0.3 it/s  level0=0.547  level1=0.900  level2=0.985
+   43%  4300/10000   345.9 min elapsed, ~ 458.6 left      0.5 it/s  level0=0.547  level1=0.900  level2=0.986
+   44%  4400/10000   350.5 min elapsed, ~ 446.1 left      0.4 it/s  level0=0.547  level1=0.900  level2=0.986
+   45%  4500/10000   355.1 min elapsed, ~ 434.0 left      0.4 it/s  level0=0.547  level1=0.900  level2=0.986
+   46%  4600/10000   359.7 min elapsed, ~ 422.3 left      0.4 it/s  level0=0.547  level1=0.900  level2=0.987
+   47%  4700/10000   364.6 min elapsed, ~ 411.1 left      0.3 it/s  level0=0.547  level1=0.900  level2=0.986
+   48%  4800/10000   368.6 min elapsed, ~ 399.4 left      0.4 it/s  level0=0.547  level1=0.900  level2=0.987
+   49%  4900/10000   372.8 min elapsed, ~ 388.0 left      0.4 it/s  level0=0.547  level1=0.900  level2=0.986
+   50%  5000/10000   376.3 min elapsed, ~ 376.3 left      0.5 it/s  level0=0.547  level1=0.900  level2=0.986
+   51%  5100/10000   380.5 min elapsed, ~ 365.6 left      0.4 it/s  level0=0.547  level1=0.900  level2=0.986
+   52%  5200/10000   383.7 min elapsed, ~ 354.1 left      0.5 it/s  level0=0.547  level1=0.899  level2=0.986
+   53%  5300/10000   386.8 min elapsed, ~ 343.0 left      0.5 it/s  level0=0.547  level1=0.899  level2=0.987
+   54%  5400/10000   390.1 min elapsed, ~ 332.3 left      0.5 it/s  level0=0.547  level1=0.899  level2=0.987
+   55%  5500/10000   393.5 min elapsed, ~ 322.0 left      0.5 it/s  level0=0.547  level1=0.899  level2=0.986
+   56%  5600/10000   397.0 min elapsed, ~ 311.9 left      0.5 it/s  level0=0.547  level1=0.899  level2=0.986
+   57%  5700/10000   399.9 min elapsed, ~ 301.6 left      0.6 it/s  level0=0.547  level1=0.899  level2=0.986
+   58%  5800/10000   403.3 min elapsed, ~ 292.0 left      0.5 it/s  level0=0.547  level1=0.899  level2=0.986
+   59%  5900/10000   406.0 min elapsed, ~ 282.1 left      0.6 it/s  level0=0.547  level1=0.899  level2=0.986
+   60%  6000/10000   408.9 min elapsed, ~ 272.6 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.986
+   61%  6100/10000   411.7 min elapsed, ~ 263.2 left      0.6 it/s  level0=0.547  level1=0.899  level2=0.985
+   62%  6200/10000   414.6 min elapsed, ~ 254.1 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   63%  6300/10000   417.5 min elapsed, ~ 245.2 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.986
+   64%  6400/10000   420.4 min elapsed, ~ 236.5 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   65%  6500/10000   423.4 min elapsed, ~ 228.0 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.986
+   66%  6600/10000   426.2 min elapsed, ~ 219.5 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   67%  6700/10000   429.0 min elapsed, ~ 211.3 left      0.6 it/s  level0=0.547  level1=0.899  level2=0.986
+   68%  6800/10000   432.0 min elapsed, ~ 203.3 left      0.5 it/s  level0=0.547  level1=0.900  level2=0.985
+   69%  6900/10000   435.3 min elapsed, ~ 195.6 left      0.5 it/s  level0=0.547  level1=0.900  level2=0.986
+   70%  7000/10000   438.2 min elapsed, ~ 187.8 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   71%  7100/10000   441.0 min elapsed, ~ 180.1 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   72%  7200/10000   444.0 min elapsed, ~ 172.7 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   73%  7300/10000   447.3 min elapsed, ~ 165.5 left      0.5 it/s  level0=0.547  level1=0.900  level2=0.986
+   74%  7400/10000   451.2 min elapsed, ~ 158.5 left      0.4 it/s  level0=0.547  level1=0.900  level2=0.985
+   75%  7500/10000   454.1 min elapsed, ~ 151.4 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   76%  7600/10000   457.0 min elapsed, ~ 144.3 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   77%  7700/10000   459.8 min elapsed, ~ 137.3 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   78%  7800/10000   462.8 min elapsed, ~ 130.5 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   79%  7900/10000   465.5 min elapsed, ~ 123.8 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   80%  8000/10000   468.2 min elapsed, ~ 117.1 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   81%  8100/10000   471.1 min elapsed, ~ 110.5 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   82%  8200/10000   473.8 min elapsed, ~ 104.0 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   83%  8300/10000   476.6 min elapsed, ~  97.6 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   84%  8400/10000   479.7 min elapsed, ~  91.4 left      0.5 it/s  level0=0.547  level1=0.900  level2=0.985
+   85%  8500/10000   482.5 min elapsed, ~  85.1 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   86%  8600/10000   485.2 min elapsed, ~  79.0 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.985
+   87%  8700/10000   487.9 min elapsed, ~  72.9 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.985
+   88%  8800/10000   491.0 min elapsed, ~  67.0 left      0.5 it/s  level0=0.547  level1=0.901  level2=0.985
+   89%  8900/10000   493.8 min elapsed, ~  61.0 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.985
+   90%  9000/10000   496.7 min elapsed, ~  55.2 left      0.6 it/s  level0=0.547  level1=0.900  level2=0.985
+   91%  9100/10000   499.4 min elapsed, ~  49.4 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.985
+   92%  9200/10000   502.2 min elapsed, ~  43.7 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.985
+   93%  9300/10000   505.2 min elapsed, ~  38.0 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.985
+   94%  9400/10000   508.2 min elapsed, ~  32.4 left      0.5 it/s  level0=0.547  level1=0.901  level2=0.986
+   95%  9500/10000   511.1 min elapsed, ~  26.9 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.986
+   96%  9600/10000   513.8 min elapsed, ~  21.4 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.986
+   97%  9700/10000   516.6 min elapsed, ~  16.0 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.986
+   98%  9800/10000   519.4 min elapsed, ~  10.6 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.986
+   99%  9900/10000   522.5 min elapsed, ~   5.3 left      0.5 it/s  level0=0.547  level1=0.901  level2=0.986
+  100%  10000/10000   525.3 min elapsed, ~   0.0 left      0.6 it/s  level0=0.547  level1=0.901  level2=0.986
+
+l012_J20_rand rep 0: 525.3 min, sampler=MLDA
+  acceptance  level0       0.547
+  acceptance  level1       0.901
+  acceptance  level2       0.986
+  pairing     Y_10         0.943
+  pairing     Y_21         0.991
+  ESS (fine)  E1               7013
+  ESS (fine)  E2               6993
+  chain_l0       (3200000, 3)
+  chain_l1       (160000, 3)
+  chain_l2       (8000, 3)
+  promoted_l0    (160000, 3)
+  promoted_l1    (8000, 3)
+saved -> results/el_sweep_sf2/vr_l012_J20_rand_rep00.npz
+Abort(808576911): Fatal error in internal_Finalize: Other MPI error, error stack:
+internal_Finalize(50)...........: MPI_Finalize failed
+MPII_Finalize(421)..............: 
+MPID_Finalize(711)..............: 
+MPIDI_OFI_mpi_finalize_hook(861): 
+flush_send_queue(830)...........: 
+MPIDI_NM_progress(108)..........: 
+MPIDI_OFI_handle_cq_error(593)..: OFI poll failed (default nic=utun10: Input/output error)
