@@ -15,3 +15,7 @@ trash/
 
 # Maybe relevant later
 perspectives/
+
+# to be kept locally 
+logs/
+logs_sf2/
